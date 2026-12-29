@@ -15,7 +15,14 @@ EventManager::listen('warranty.created', function($event) {
     
     if (!empty($data['warranty_id'])) {
         $warrantyId = $data['warranty_id'];
-        error_log("Event wiring: Warranty created {$warrantyId}");
+        if (function_exists('hook_invoke_all')) {
+            $payload = [
+                'module' => 'ksf_FA_WarrantyManagement',
+                'level' => 'error',
+                'message' => "Event wiring: Warranty created {$warrantyId}",
+            ];
+            hook_invoke_all('ksf_log', $payload);
+        }
         
         EventManager::dispatchEvent('ticket.can_create', [
             'warranty_id' => $warrantyId,
